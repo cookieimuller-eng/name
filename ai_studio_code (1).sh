@@ -1,0 +1,1 @@
+export SERPAPI_KEY="your_serpapi_key_here"

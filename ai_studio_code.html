@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Weather — فارسی / English / العربية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-grad: linear-gradient(145deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%);
+      --card-bg: rgba(255, 255, 255, 0.12);
+      --card-border: rgba(255, 255, 255, 0.2);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      font-family: 'Vazirmatn', 'Cairo', 'Inter', system-ui, sans-serif;
+      padding: 20px;
+      transition: background 0.5s ease;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.25rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill-group {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--card-border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .pill-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+
+    .pill-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .search-wrapper {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-input::placeholder { color: #cbd5e1; }
+
+    .icon-btn {
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      backdrop-filter: blur(12px);
+    }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      z-index: 50;
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .suggestion-item {
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.95rem;
+    }
+
+    .suggestion-item:hover { background: rgba(56, 189, 248, 0.2); }
+
+    .quick-cities {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .city-chip {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid var(--card-border);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .city-chip:hover { background: rgba(255,255,255,0.22); }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 18px;
+    }
+
+    .current-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .city-title { font-size: 1.8rem; font-weight: 700; }
+    .sub-date { color: var(--text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+    .source-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(56, 189, 248, 0.22);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+    }
+
+    .google-link {
+      color: #bae6fd;
+      font-size: 0.82rem;
+      text-decoration: none;
+      border-bottom: 1px dashed #bae6fd;
+    }
+
+    .temp-main {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .temp-value { font-size: 4rem; font-weight: 700; line-height: 1; }
+    .weather-icon-big { font-size: 3.5rem; }
+    .weather-icon-img { width: 64px; height: 64px; }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      margin-top: 22px;
+    }
+
+    .metric-box {
+      background: rgba(0,0,0,0.18);
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .metric-label { font-size: 0.8rem; color: var(--text-muted); }
+    .metric-val { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .hourly-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .hour-item {
+      min-width: 82px;
+      background: rgba(0,0,0,0.18);
+      border-radius: 16px;
+      padding: 12px 8px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .daily-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1.6fr 0.8fr 1fr;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(0,0,0,0.15);
+      border-radius: 14px;
+      gap: 8px;
+    }
+
+    .temp-range {
+      text-align: end;
+      font-weight: 600;
+    }
+
+    .muted { color: var(--text-muted); }
+    .loading { text-align: center; padding: 40px; font-size: 1.1rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">🌤️ <span id="appTitle">هواشناسی جامع گوگل</span></div>
+      <div class="controls">
+        <div class="pill-group" id="langSwitch">
+          <button class="pill-btn active" data-lang="fa">فارسی</button>
+          <button class="pill-btn" data-lang="en">English</button>
+          <button class="pill-btn" data-lang="ar">العربية</button>
+        </div>
+        <div class="pill-group" id="unitSwitch">
+          <button class="pill-btn active" data-unit="C">°C</button>
+          <button class="pill-btn" data-unit="F">°F</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="search-wrapper">
+      <div class="search-box">
+        <input id="searchInput" class="search-input" type="text" autocomplete="off" />
+        <button id="searchBtn" class="icon-btn">🔍</button>
+      </div>
+      <div id="suggestions" class="suggestions"></div>
+    </div>
+
+    <div class="quick-cities" id="quickCities"></div>
+
+    <div id="weatherContent">
+      <div class="card loading" id="loadingText">در حال بارگذاری...</div>
+    </div>
+  </div>
+
+  <script>
+    const I18N = {
+      fa: {
+        dir: "rtl",
+        appTitle: "هواشناسی جامع گوگل",
+        placeholder: "نام شهر یا شهرستان در ایران و جهان (مثلاً: شیراز، رشت، پاریس)...",
+        loading: "در حال دریافت اطلاعات هواشناسی...",
+        humidity: "رطوبت",
+        wind: "سرعت باد",
+        precip: "احتمال بارش",
+        feelsLike: "دمای حسی",
+        hourlyTitle: "پیش‌بینی ساعتی",
+        dailyTitle: "پیش‌بینی ۱۰ روزه",
+        openGoogle: "مشاهده در نسخه وب گوگل ↗",
+        srcGoogle: "منبع: نسخه وب گوگل",
+        srcFallback: "منبع: شبکه جهانی آب‌وهوا (پشتیبان)",
+        presets: [
+          { label: "تهران", q: "Tehran", lat: 35.6892, lon: 51.3890 },
+          { label: "مشهد", q: "Mashhad", lat: 36.2605, lon: 59.6168 },
+          { label: "اصفهان", q: "Isfahan", lat: 32.6539, lon: 51.6660 },
+          { label: "شیراز", q: "Shiraz", lat: 29.5918, lon: 52.5837 },
+          { label: "تبریز", q: "Tabriz", lat: 38.0962, lon: 46.2738 },
+          { label: "اهواز", q: "Ahvaz", lat: 31.3183, lon: 48.6706 },
+          { label: "رشت", q: "Rasht", lat: 37.2808, lon: 49.5832 },
+          { label: "بندرعباس", q: "Bandar Abbas", lat: 27.1832, lon: 56.2666 },
+          { label: "لندن", q: "London", lat: 51.5072, lon: -0.1276 },
+          { label: "دبی", q: "Dubai", lat: 25.2048, lon: 55.2708 }
+        ]
+      },
+      en: {
+        dir: "ltr",
+        appTitle: "Google Weather Hub",
+        placeholder: "Search any city or town in Iran & worldwide (e.g., Tehran, Kashan, Paris)...",
+        loading: "Fetching weather data...",
+        humidity: "Humidity",
+        wind: "Wind",
+        precip: "Precipitation",
+        feelsLike: "Feels Like",
+        hourlyTitle: "Hourly Forecast",
+        dailyTitle: "10-Day Forecast",
+        openGoogle: "Open in Google Web ↗",
+        srcGoogle: "Source: Google Web Search",
+        srcFallback: "Source: Global Weather Network (Fallback)",
+        presets: [
+          { label: "Tehran", q: "Tehran", lat: 35.6892, lon: 51.3890 },
+          { label: "Mashhad", q: "Mashhad", lat: 36.2605, lon: 59.6168 },
+          { label: "Isfahan", q: "Isfahan", lat: 32.6539, lon: 51.6660 },
+          { label: "Shiraz", q: "Shiraz", lat: 29.5918, lon: 52.5837 },
+          { label: "Tabriz", q: "Tabriz", lat: 38.0962, lon: 46.2738 },
+          { label: "Rasht", q: "Rasht", lat: 37.2808, lon: 49.5832 },
+          { label: "London", q: "London", lat: 51.5072, lon: -0.1276 },
+          { label: "Paris", q: "Paris", lat: 48.8566, lon: 2.3522 },
+          { label: "Dubai", q: "Dubai", lat: 25.2048, lon: 55.2708 },
+          { label: "Tokyo", q: "Tokyo", lat: 35.6762, lon: 139.6503 }
+        ]
+      },
+      ar: {
+        dir: "rtl",
+        appTitle: "الطقس الشامل من جوجل",
+        placeholder: "ابحث عن أي مدينة أو بلدة في إيران والعالم (مثل: طهران، شيراز، دبي)...",
+        loading: "جارٍ جلب بيانات الطقس...",
+        humidity: "الرطوبة",
+        wind: "سرعة الرياح",
+        precip: "احتمال الهطول",
+        feelsLike: "الإحساس الحراري",
+        hourlyTitle: "توقعات الساعات القادمة",
+        dailyTitle: "توقعات ١٠ أيام",
+        openGoogle: "عرض في نسخة ويب جوجل ↗",
+        srcGoogle: "المصدر: بحث جوجل ويب",
+        srcFallback: "المصدر: شبكة الطقس العالمية (الاحتياطي)",
+        presets: [
+          { label: "طهران", q: "Tehran", lat: 35.6892, lon: 51.3890 },
+          { label: "مشهد", q: "Mashhad", lat: 36.2605, lon: 59.6168 },
+          { label: "أصفهان", q: "Isfahan", lat: 32.6539, lon: 51.6660 },
+          { label: "شيراز", q: "Shiraz", lat: 29.5918, lon: 52.5837 },
+          { label: "الأهواز", q: "Ahvaz", lat: 31.3183, lon: 48.6706 },
+          { label: "دبي", q: "Dubai", lat: 25.2048, lon: 55.2708 },
+          { label: "الرياض", q: "Riyadh", lat: 24.7136, lon: 46.6753 },
+          { label: "بغداد", q: "Baghdad", lat: 33.3152, lon: 44.3661 },
+          { label: "القاهرة", q: "Cairo", lat: 30.0444, lon: 31.2357 },
+          { label: "لندن", q: "London", lat: 51.5072, lon: -0.1276 }
+        ]
+      }
+    };
+
+    let state = {
+      lang: "fa",
+      unit: "C",
+      city: "Tehran",
+      lat: 35.6892,
+      lon: 51.3890
+    };
+
+    const searchInput = document.getElementById("searchInput");
+    const suggestionsBox = document.getElementById("suggestions");
+    const quickCitiesEl = document.getElementById("quickCities");
+    const weatherContent = document.getElementById("weatherContent");
+
+    function applyLanguageUI() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = t.dir;
+      document.getElementById("appTitle").textContent = t.appTitle;
+      searchInput.placeholder = t.placeholder;
+
+      quickCitiesEl.innerHTML = "";
+      t.presets.forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "city-chip";
+        btn.textContent = item.label;
+        btn.onclick = () => selectCity(item.label, item.lat, item.lon);
+        quickCitiesEl.appendChild(btn);
+      });
+    }
+
+    function selectCity(cityName, lat = null, lon = null) {
+      state.city = cityName;
+      state.lat = lat;
+      state.lon = lon;
+      suggestionsBox.style.display = "none";
+      loadWeather();
+    }
+
+    async function loadWeather() {
+      const t = I18N[state.lang];
+      weatherContent.innerHTML = `<div class="card loading">${t.loading}</div>`;
+
+      const params = new URLSearchParams({
+        city: state.city,
+        lang: state.lang,
+        unit: state.unit
+      });
+      if (state.lat !== null && state.lon !== null) {
+        params.set("lat", state.lat);
+        params.set("lon", state.lon);
+      }
+
+      try {
+        const res = await fetch(`/api/weather?${params.toString()}`);
+        if (!res.ok) throw new Error("Weather fetch failed");
+        const data = await res.json();
+        renderWeather(data);
+      } catch (err) {
+        weatherContent.innerHTML = `<div class="card loading">⚠️ ${err.message}</div>`;
+      }
+    }
+
+    function renderWeather(data) {
+      const t = I18N[state.lang];
+      const srcLabel = data.source === "google_web" ? t.srcGoogle : t.srcFallback;
+      const iconHtml = data.thumbnail
+        ? `<img class="weather-icon-img" src="${data.thumbnail}" alt="" />`
+        : `<span class="weather-icon-big">${data.icon || "🌤️"}</span>`;
+
+      const hourlyHtml = (data.hourly || []).map(h => `
+        <div class="hour-item">
+          <div class="muted" style="font-size:0.8rem">${h.time}</div>
+          <div style="margin:6px 0;font-size:1.3rem">
+            ${h.thumbnail ? `<img src="${h.thumbnail}" width="32" height="32" />` : (h.icon || "🌤️")}
+          </div>
+          <div style="font-weight:700">${h.temp ?? "—"}°</div>
+          <div class="muted" style="font-size:0.75rem">${h.precipitation || ""}</div>
+        </div>
+      `).join("");
+
+      const dailyHtml = (data.daily || []).map(d => `
+        <div class="day-row">
+          <div><strong>${d.day}</strong> <span class="muted" style="font-size:0.8rem">${d.date || ""}</span></div>
+          <div style="display:flex;align-items:center;gap:8px">
+            ${d.thumbnail ? `<img src="${d.thumbnail}" width="26" height="26" />` : `<span>${d.icon || "🌤️"}</span>`}
+            <span>${d.condition || ""}</span>
+          </div>
+          <div class="muted" style="font-size:0.85rem">💧 ${d.precipitation || "0%"}</div>
+          <div class="temp-range">${d.high ?? "—"}° / <span class="muted">${d.low ?? "—"}°</span></div>
+        </div>
+      `).join("");
+
+      weatherContent.innerHTML = `
+        <div class="card">
+          <div class="current-header">
+            <div>
+              <div class="city-title">${data.location}</div>
+              <div class="sub-date">${data.date || ""}</div>
+              <div class="source-row">
+                <span class="badge">${srcLabel}</span>
+                <a class="google-link" href="${data.google_web_url}" target="_blank" rel="noopener">${t.openGoogle}</a>
+              </div>
+            </div>
+            <div class="temp-main">
+              ${iconHtml}
+              <div>
+                <div class="temp-value">${data.temp}°${data.unit}</div>
+                <div style="margin-top:4px;font-size:1.05rem">${data.condition}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">${t.humidity}</div>
+              <div class="metric-val">${data.humidity}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">${t.wind}</div>
+              <div class="metric-val">${data.wind}</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">${t.precip}</div>
+              <div class="metric-val">${data.precipitation}</div>
+            </div>
+            ${data.feels_like !== null && data.feels_like !== undefined ? `
+              <div class="metric-box">
+                <div class="metric-label">${t.feelsLike}</div>
+                <div class="metric-val">${data.feels_like}°${data.unit}</div>
+              </div>` : ""}
+          </div>
+        </div>
+
+        ${hourlyHtml ? `
+          <div class="card">
+            <div class="section-title">${t.hourlyTitle}</div>
+            <div class="hourly-strip">${hourlyHtml}</div>
+          </div>
+        ` : ""}
+
+        <div class="card">
+          <div class="section-title">${t.dailyTitle}</div>
+          <div class="daily-list">${dailyHtml}</div>
+        </div>
+      `;
+    }
+
+    // Autocomplete search for cities/towns worldwide + Iran
+    let debounceTimer;
+    searchInput.addEventListener("input", () => {
+      clearTimeout(debounceTimer);
+      const q = searchInput.value.trim();
+      if (q.length < 2) {
+        suggestionsBox.style.display = "none";
+        return;
+      }
+      debounceTimer = setTimeout(async () => {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&lang=${state.lang}`);
+        const data = await res.json();
+        const items = data.results || [];
+        if (!items.length) {
+          suggestionsBox.style.display = "none";
+          return;
+        }
+        suggestionsBox.innerHTML = "";
+        items.forEach(loc => {
+          const div = document.createElement("div");
+          div.className = "suggestion-item";
+          const label = [loc.name, loc.admin1, loc.country].filter(Boolean).join("، ");
+          div.innerHTML = `<span>${label}</span><span class="muted">${loc.country_code || ""}</span>`;
+          div.onclick = () => {
+            searchInput.value = loc.name;
+            selectCity(loc.name, loc.lat, loc.lon);
+          };
+          suggestionsBox.appendChild(div);
+        });
+        suggestionsBox.style.display = "block";
+      }, 300);
+    });
+
+    document.getElementById("searchBtn").onclick = () => {
+      const q = searchInput.value.trim();
+      if (q) selectCity(q, null, null);
+    };
+
+    searchInput.addEventListener("keydown", e => {
+      if (e.key === "Enter" && searchInput.value.trim()) {
+        selectCity(searchInput.value.trim(), null, null);
+      }
+    });
+
+    document.querySelectorAll("#langSwitch .pill-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#langSwitch .pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.lang = btn.dataset.lang;
+        applyLanguageUI();
+        loadWeather();
+      };
+    });
+
+    document.querySelectorAll("#unitSwitch .pill-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#unitSwitch .pill-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.unit = btn.dataset.unit;
+        loadWeather();
+      };
+    });
+
+    applyLanguageUI();
+    loadWeather();
+  </script>
+</body>
+</html>

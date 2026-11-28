@@ -1,0 +1,4 @@
+google-weather-multilang/
+├── requirements.txt
+├── backend.py
+└── index.html
